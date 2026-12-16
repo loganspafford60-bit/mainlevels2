@@ -1,0 +1,29 @@
+name: Build Main Levels Config
+on:
+  workflow_dispatch:
+  push:
+    branches: ["**"]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Find the mod folder and use it as the project root
+        run: |
+          DIR=$(dirname "$(find . -name mod.json -not -path './.git/*' | head -n1)")
+          echo "Found mod at: $DIR"
+          mkdir -p /tmp/proj && cp -r "$DIR"/. /tmp/proj
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -r /tmp/proj/. .
+      - uses: geode-sdk/build-geode-mod-docker@v1
+        with:
+          target: win
+          sdk: v6.1.0
+          upload: true
+  merge:
+    needs: [build]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: geode-sdk/build-geode-mod-docker/merge@v1
+        with:
+          upload: true
