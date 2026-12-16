@@ -8,10 +8,10 @@ Just additional search paths
 
 void ModLoaded() {
     auto ok = CCTexturePack();
-    ok.m_paths.push_back(string::pathToString(getMod()->getSaveDir()).c_str());
-    ok.m_paths.push_back(string::pathToString(getMod()->getConfigDir()).c_str());
-    ok.m_paths.push_back(string::pathToString(getMod()->getResourcesDir()).c_str());
-    ok.m_paths.push_back(string::pathToString(getMod()->getPersistentDir()).c_str());
+    ok.m_paths.push_back(mle_ps(getMod()->getSaveDir()).c_str());
+    ok.m_paths.push_back(mle_ps(getMod()->getConfigDir()).c_str());
+    ok.m_paths.push_back(mle_ps(getMod()->getResourcesDir()).c_str());
+    ok.m_paths.push_back(mle_ps(getMod()->getPersistentDir()).c_str());
     CCFileUtils::get()->addTexturePack(ok);
 }
 $on_mod(Loaded) { ModLoaded(); }
@@ -142,13 +142,13 @@ class $modify(MLE_LocalLevelManager, LocalLevelManager) {
             MLE_LevelsInJSON::get()->insert_or_assign("audio"_h, matjson::Value());
             MLE_LevelsInJSON::get()->at(
                 "audio"_h
-            )["file"] = string::pathToString(getMod()->getConfigDir() / "audio.json"_spr);
+            )["file"] = mle_ps(getMod()->getConfigDir() / "audio.json"_spr);
         };
         if (!MLE_LevelsInJSON::get()->contains("artists"_h)) {
             MLE_LevelsInJSON::get()->insert_or_assign("artists"_h, matjson::Value());
             MLE_LevelsInJSON::get()->at(
                 "artists"_h
-            )["file"] = string::pathToString(getMod()->getConfigDir() / "artists.json"_spr);
+            )["file"] = mle_ps(getMod()->getConfigDir() / "artists.json"_spr);
         };
 
         return true;

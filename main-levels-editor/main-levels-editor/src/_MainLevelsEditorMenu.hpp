@@ -383,9 +383,9 @@ protected:
                         [](Result<std::optional<std::filesystem::path>> e) {
                             if (e.isOk()) {
                                 auto path = e.unwrapOrDefault().value_or("");
-                                auto exist = CCFileUtils::get()->isFileExist(string::pathToString(path).c_str());
-                                if (!string::endsWith(string::pathToString(path), ".level") and !exist) {
-                                    path = std::filesystem::path(string::pathToString(path) + ".level");
+                                auto exist = CCFileUtils::get()->isFileExist(mle_ps(path).c_str());
+                                if (!string::endsWith(mle_ps(path), ".level") and !exist) {
+                                    path = std::filesystem::path(mle_ps(path) + ".level");
                                 }
                                 auto level_import = level::importLevelFile(path);
                                 if (level_import.isOk()) {
@@ -443,9 +443,9 @@ protected:
                         [](Result<std::optional<std::filesystem::path>> e) {
                             if (e.isOk()) {
                                 auto path = e.unwrapOrDefault().value_or("");
-                                auto exist = CCFileUtils::get()->isFileExist(string::pathToString(path).c_str());
-                                if (!string::endsWith(string::pathToString(path), ".level") and !exist) {
-                                    path = std::filesystem::path(string::pathToString(path) + ".level");
+                                auto exist = CCFileUtils::get()->isFileExist(mle_ps(path).c_str());
+                                if (!string::endsWith(mle_ps(path), ".level") and !exist) {
+                                    path = std::filesystem::path(mle_ps(path) + ".level");
                                 }
                                 auto level_import = level::importLevelFile(path);
                                 if (level_import.isOk()) {
@@ -541,8 +541,8 @@ protected:
                         [level](Result<std::optional<std::filesystem::path>> e) {
                             if (e.isOk()) {
                                 auto path = e.unwrapOrDefault().value_or("");
-                                path = string::endsWith(string::pathToString(path), ".level"
-                                ) ? string::pathToString(path) : (string::pathToString(path) + ".level");
+                                path = string::endsWith(mle_ps(path), ".level"
+                                ) ? mle_ps(path) : (mle_ps(path) + ".level");
                                 //dir
                                 auto dir = path.parent_path();
                                 //exporting.
@@ -554,22 +554,22 @@ protected:
 
                                     auto body = std::stringstream();
 
-                                    body << """" "`  File:` [" + string::pathToString(path) + "](file:///" + string::replace(string::pathToString(path), " ", "%20") + ")";
+                                    body << """" "`  File:` [" + mle_ps(path) + "](file:///" + string::replace(mle_ps(path), " ", "%20") + ")";
                                     body << "\n";
-                                    body << "\n" "`   Dir:` [" + string::pathToString(dir) + "](file:///" + string::replace(string::pathToString(dir), " ", "%20") + ")";
+                                    body << "\n" "`   Dir:` [" + mle_ps(dir) + "](file:///" + string::replace(mle_ps(dir), " ", "%20") + ")";
                                     body << "\n";
                                     body << "\n" "```";
-                                    body << "\n" "zip tree of \"" << string::pathToString(path.filename()) << "\": ";
-                                    auto unzip = file::Unzip::create(string::pathToString(path));
+                                    body << "\n" "zip tree of \"" << mle_ps(path.filename()) << "\": ";
+                                    auto unzip = file::Unzip::create(mle_ps(path));
                                     if (unzip.err()) body
                                         << "\n" "FAILED TO OPEN CREATED ZIP!"
                                         << "\n" << unzip.err().value_or("unk err");
                                     else for (auto entry : unzip.unwrap().getEntries()) body
-                                        << "\n- " << string::pathToString(entry);
+                                        << "\n- " << mle_ps(entry);
                                     body << "\n" "```";
                                     body << "\n";
                                     body << "\n" "```";
-                                    body << "\n" "data \"" << string::pathToString(path.filename()) << "\": ";
+                                    body << "\n" "data \"" << mle_ps(path.filename()) << "\": ";
                                     for (auto entry : dbg_json) body
                                         << "\n- " << entry.getKey().value_or("unk") + ": " << entry.dump();
                                     body << "\n" "```";
@@ -652,7 +652,7 @@ protected:
                         ).c_str()).unwrapOrDefault()
                     ).err()) Notification::create("Logo copy err:\n" + err.value_or("UNK ERROR"), NotificationIcon::Error)->show();
                     //create zip
-                    auto __zip = file::Zip::create(packs / (string::pathToString(pack.filename()) + ".zip"));
+                    auto __zip = file::Zip::create(packs / (mle_ps(pack.filename()) + ".zip"));
                     if (__zip.isErr()) return;
                     auto zip = std::move(__zip).unwrap();
                     zip.addAllFrom(pack).isOk();
@@ -727,7 +727,7 @@ protected:
                     ).err()) Notification::create("Create settings err:\n" + err.value_or("UNK ERROR"), NotificationIcon::Error)->show();
                     //rename id in files
                     for (auto& path : file::readDirectory(workdir, false).unwrapOrDefault()) {
-                        auto str = string::pathToString(path);
+                        auto str = mle_ps(path);
                         //just rename bin names
                         fs::rename(str, string::replace(
                             str, getMod()->getID(), modid), err
@@ -763,14 +763,14 @@ protected:
                     if (__zip.isErr()) return;
                     auto zip = std::move(__zip).unwrap();
                     for (auto& path : file::readDirectory(workdir, true).unwrapOrDefault()) {
-                        fs::path atzip = string::replace(string::pathToString(path), string::pathToString(workdir / ""), "");
+                        fs::path atzip = string::replace(mle_ps(path), mle_ps(workdir / ""), "");
                         zip.add(atzip, file::readBinary(path).unwrapOrDefault()).isOk();
                     }
                     //remove pack dir
                     fs::remove_all(workdir, err);
                     //notify
                     Notification::create(
-                        fmt::format(" Created custom package in mods folder:\n {}", string::pathToString(package.filename())),
+                        fmt::format(" Created custom package in mods folder:\n {}", mle_ps(package.filename())),
                         NotificationIcon::Success, 5.f
                     )->show();
                 }

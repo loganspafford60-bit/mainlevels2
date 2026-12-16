@@ -1,5 +1,10 @@
 #pragma once
 #include <Geode/Utils.hpp>
+#include <filesystem>
+#include <string>
+
+// Geode 6 removed string::pathToString
+inline std::string mle_ps(std::filesystem::path const& p) { return p.string(); }
 
 // the custom shared level format ".level" like ".gmd2", saves audio and almost ALL level data.
 // created by because of the limitations of ".gmd" format, made same way as that one
@@ -15,14 +20,15 @@ namespace level {
         using namespace std::filesystem;
         using namespace sdk::file;
         inline static auto err = std::error_code();
-        inline auto readb(path p) { return readBinary(p).unwrapOrDefault(); }
-        inline auto writeb(path p, auto data = readb("")) { return writeBinarySafe(p, data); }
+        inline auto readb(path p) { return readBinary(p.string()).unwrapOrDefault(); }
+        inline auto writeb(path p, auto data = readb("")) { return writeBinarySafe(p.string(), data); }
+        inline auto writeStringSafe(path p, std::string_view d) { return sdk::file::writeStringSafe(p.string(), d); }
     }
     namespace cocos {
         using namespace cocos2d;
         using namespace sdk::cocos;
     }
-#define ps(...) str::pathToString(__VA_ARGS__)
+#define ps(...) (std::filesystem::path(__VA_ARGS__).string())
 
     inline auto Err(auto str) {
         log::error("{}", str);
@@ -327,7 +333,7 @@ namespace level {
 
 #define geode level // call Err from this namespace instead of geode
             GEODE_UNWRAP_INTO(
-                auto archive, isJSON ? fs::Zip::create() : fs::Zip::create(to)
+                auto archive, isJSON ? fs::Zip::create() : fs::Zip::create(to.string())
                 .mapErr([](std::string err) { return fmt::format("Unable to create zip, {}", err); })
             );
 #undef geode
@@ -363,7 +369,7 @@ namespace level {
                 path = cocos::CCFileUtils::get()->fullPathForFilename(ps(path).c_str(), 0).c_str();
                 //add if exists
                 if (cocos::fileExistsInSearchPaths(ps(path).c_str())) {
-                    if (auto err = archive.add(fs::path(path).filename(), fs::readb(path)).err()) Err(
+                    if (auto err = archive.add(fs::path(path).filename().string(), fs::readb(path)).err()) Err(
                         err.value_or("unknown error")
                     );
                 }
@@ -383,7 +389,7 @@ namespace level {
                 path = cocos::CCFileUtils::get()->fullPathForFilename(ps(path).c_str(), 0).c_str();
                 //add if exists
                 if (cocos::fileExistsInSearchPaths(ps(path).c_str())) {
-                    if (auto err = archive.add(fs::path(path).filename(), fs::readb(path)).err()) Err(
+                    if (auto err = archive.add(fs::path(path).filename().string(), fs::readb(path)).err()) Err(
                         err.value_or("unknown error")
                     );
                 };
@@ -403,7 +409,7 @@ namespace level {
                 path = cocos::CCFileUtils::get()->fullPathForFilename(ps(path).c_str(), 0).c_str();
                 //add if exists
                 if (cocos::fileExistsInSearchPaths(ps(path).c_str())) {
-                    if (auto err = archive.add(fs::path(path).filename(), fs::readb(path)).err()) Err(
+                    if (auto err = archive.add(fs::path(path).filename().string(), fs::readb(path)).err()) Err(
                         err.value_or("unknown error")
                     );
                 }
