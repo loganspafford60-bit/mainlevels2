@@ -1,5 +1,65 @@
 #pragma once
 #include <Geode/Utils.hpp>
+#include <filesystem>
+#include <string>
+
+#include <concepts>
+#include <optional>
+
+// ---- Geode 6.1 path compatibility helpers (asp::fs::Path <-> std::filesystem::path) ----
+template <class P>
+inline std::string mle_ps(P const& p) {
+    if constexpr (std::is_same_v<std::decay_t<P>, std::filesystem::path>) {
+        auto u = p.u8string();
+        return std::string(reinterpret_cast<char const*>(u.data()), u.size());
+    }
+    else if constexpr (requires { p.string(); }) return std::string(p.string());
+    else return std::string(p);
+}
+template <class P>
+inline std::filesystem::path mle_p(P const& p) {
+    if constexpr (std::is_same_v<std::decay_t<P>, std::filesystem::path>) return p;
+    else return std::filesystem::u8path(mle_ps(p));
+}
+struct PathArg {
+    std::filesystem::path p;
+    PathArg(std::filesystem::path q) : p(std::move(q)) {}
+    PathArg(char const* s) : p(std::filesystem::u8path(s)) {}
+    PathArg(wchar_t const* s) : p(s) {}
+    PathArg(std::string const& s) : p(std::filesystem::u8path(s)) {}
+    template <class T> requires (requires(T const& t) { t.string(); } && !std::same_as<T, std::filesystem::path> && !std::same_as<T, std::string>)
+    PathArg(T const& t) : p(std::filesystem::u8path(std::string(t.string()))) {}
+};
+namespace geode::utils::file {
+    template <std::same_as<std::filesystem::path> P, class T>
+    inline auto writeToJson(P const& p, T const& d) { return writeToJson(::mle_ps(p), d); }
+    template <std::same_as<std::filesystem::path> P>
+    inline auto readJson(P const& p) { return readJson(::mle_ps(p)); }
+    template <std::same_as<std::filesystem::path> P>
+    inline auto readString(P const& p) { return readString(::mle_ps(p)); }
+    template <std::same_as<std::filesystem::path> P>
+    inline auto readBinary(P const& p) { return readBinary(::mle_ps(p)); }
+    template <std::same_as<std::filesystem::path> P>
+    inline auto writeString(P const& p, std::string_view d) { return writeString(::mle_ps(p), d); }
+    template <std::same_as<std::filesystem::path> P>
+    inline auto writeStringSafe(P const& p, std::string_view d) { return writeStringSafe(::mle_ps(p), d); }
+    template <std::same_as<std::filesystem::path> P, class D>
+    inline auto writeBinary(P const& p, D const& d) { return writeBinary(::mle_ps(p), d); }
+    template <std::same_as<std::filesystem::path> P, class D>
+    inline auto writeBinarySafe(P const& p, D const& d) { return writeBinarySafe(::mle_ps(p), d); }
+    template <std::same_as<std::filesystem::path> P>
+    inline auto createDirectory(P const& p) { return createDirectory(::mle_ps(p)); }
+    template <std::same_as<std::filesystem::path> P>
+    inline auto createDirectoryAll(P const& p) { return createDirectoryAll(::mle_ps(p)); }
+    template <std::same_as<std::filesystem::path> P>
+    inline auto readDirectory(P const& p, bool r = false) { return readDirectory(::mle_ps(p), r); }
+    template <std::same_as<std::filesystem::path> P>
+    inline auto openFolder(P const& p) { return openFolder(::mle_ps(p)); }
+}
+inline std::filesystem::path mle_pick(geode::utils::file::PickResult const& r) {
+    if (r.isOk() && r.unwrap().has_value()) return mle_p(*r.unwrap());
+    return {};
+}
 
 // the custom shared level format ".level" like ".gmd2", saves audio and almost ALL level data.
 // created by because of the limitations of ".gmd" format, made same way as that one
@@ -23,7 +83,7 @@ namespace level {
         using namespace cocos2d;
         using namespace sdk::cocos;
     }
-#define ps(...) (std::filesystem::path(__VA_ARGS__).string())
+#define ps(...) mle_ps(__VA_ARGS__)
 
     inline auto Err(auto str) {
         log::error("{}", str);
@@ -308,8 +368,9 @@ namespace level {
 
     inline sdk::Result<json::Value> exportLevelFile(
         sdk::Ref<GJGameLevel> level,
-        fs::path to
+        PathArg to_in_
     ) {
+        fs::path to = to_in_.p;
         try {
             if (!level) return Err(
                 "The level ptr is null."
@@ -423,9 +484,10 @@ namespace level {
     };
 
     inline sdk::Result<GJGameLevel*> importLevelFile(
-        fs::path from,
+        PathArg from_in_,
         sdk::Ref<GJGameLevel> level = GJGameLevel::create()
     ) {
+        fs::path from = from_in_.p;
         try {
             if (!level) return Err(
                 "Level ptr is null."

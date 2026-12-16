@@ -35,7 +35,7 @@ class $modify(MLE_LocalLevelManager, LocalLevelManager) {
         //log::debug("CCFileUtils::get()->m_fullPathCache: {}", CCFileUtils::get()->m_fullPathCache);
         if (not CCFileUtils::get()->m_fullPathCache.contains("goldFont.fnt")) return true;
 
-        auto backupPath = getMod()->getSaveDir() / "settings_backup.json";
+        auto backupPath = mle_p(getMod()->getSaveDir()) / "settings_backup.json";
         auto currentSettings = getMod()->getSavedSettingsData();
 
         auto fucku = std::error_code();
@@ -64,7 +64,7 @@ class $modify(MLE_LocalLevelManager, LocalLevelManager) {
 
                 //save
                 auto saveResult = file::writeToJson(
-                    getMod()->getSaveDir() / "settings.json", getMod()->getSavedSettingsData()
+                    mle_p(getMod()->getSaveDir()) / "settings.json", getMod()->getSavedSettingsData()
                 );
                 if (saveResult.isErr()) log::error("Failed to save settings: {}", saveResult.unwrapErr());
                 else {
@@ -80,8 +80,8 @@ class $modify(MLE_LocalLevelManager, LocalLevelManager) {
             log::info("Custom settings file not found, checking for backup...");
             if (std::filesystem::exists(backupPath, fucku)) {
                 //replace
-                std::filesystem::remove(getMod()->getSaveDir() / "settings.json", fucku);
-                std::filesystem::rename(backupPath, getMod()->getSaveDir() / "settings.json", fucku);
+                std::filesystem::remove(mle_p(getMod()->getSaveDir()) / "settings.json", fucku);
+                std::filesystem::rename(backupPath, mle_p(getMod()->getSaveDir()) / "settings.json", fucku);
                 //reload
                 auto loadResult = getMod()->loadData();
                 if (loadResult.isErr()) log::error("Failed to reload mod data: {}", loadResult.unwrapErr());

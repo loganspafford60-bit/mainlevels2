@@ -380,9 +380,9 @@ protected:
                     };
                     async::spawn(
                         file::pick(file::PickMode::OpenFile, IMPORT_PICK_OPTIONS),
-                        [](Result<std::optional<std::filesystem::path>> e) {
+                        [](file::PickResult e) {
                             if (e.isOk()) {
-                                auto path = e.unwrapOrDefault().value_or("");
+                                auto path = mle_pick(e);
                                 auto exist = CCFileUtils::get()->isFileExist(mle_ps(path).c_str());
                                 if (!string::endsWith(mle_ps(path), ".level") and !exist) {
                                     path = std::filesystem::path(mle_ps(path) + ".level");
@@ -440,9 +440,9 @@ protected:
                     };
                     async::spawn(
                         file::pick(file::PickMode::OpenFile, IMPORT_PICK_OPTIONS),
-                        [](Result<std::optional<std::filesystem::path>> e) {
+                        [](file::PickResult e) {
                             if (e.isOk()) {
-                                auto path = e.unwrapOrDefault().value_or("");
+                                auto path = mle_pick(e);
                                 auto exist = CCFileUtils::get()->isFileExist(mle_ps(path).c_str());
                                 if (!string::endsWith(mle_ps(path), ".level") and !exist) {
                                     path = std::filesystem::path(mle_ps(path) + ".level");
@@ -503,11 +503,11 @@ protected:
                     auto target_id = resolveListEntry(id_input, level);
 
                     auto errcd = std::error_code();
-                    std::filesystem::create_directories(getMod()->getConfigDir() / "levels", errcd);
+                    std::filesystem::create_directories(mle_p(getMod()->getConfigDir()) / "levels", errcd);
 
                     // export
                     auto export_result = level::exportLevelFile(
-                        level, getMod()->getConfigDir() / "levels" / fmt::format("{}.level", target_id)
+                        level, mle_p(getMod()->getConfigDir()) / "levels" / fmt::format("{}.level", target_id)
                     );
                     if (!export_result) return Notification::create(
                         "Failed to export level\n" + export_result.err().value_or("UNK ERROR")
@@ -538,9 +538,9 @@ protected:
                     };
                     async::spawn(
                         file::pick(file::PickMode::SaveFile, IMPORT_PICK_OPTIONS),
-                        [level](Result<std::optional<std::filesystem::path>> e) {
+                        [level](file::PickResult e) {
                             if (e.isOk()) {
-                                auto path = e.unwrapOrDefault().value_or("");
+                                auto path = mle_pick(e);
                                 path = string::endsWith(mle_ps(path), ".level"
                                 ) ? mle_ps(path) : (mle_ps(path) + ".level");
                                 //dir
@@ -902,7 +902,7 @@ protected:
                         data << "\t" R"("there is": "end!")" << std::endl;
                         data << "}";
 
-                        auto expPath = getMod()->getConfigDir() / "levels";
+                        auto expPath = mle_p(getMod()->getConfigDir()) / "levels";
                         expPath = expPath / fmt::format("{}.json", target_id);
 
                         auto errcd = std::error_code();
@@ -960,8 +960,8 @@ protected:
                     , getMod()->getID())),
                 [__this = Ref(this)](void*) {
                     for (auto p : {
-                        getMod()->getConfigDir() / getMod()->getID(),
-                        getMod()->getConfigDir() / "levels",
+                        mle_p(getMod()->getConfigDir()) / getMod()->getID(),
+                        mle_p(getMod()->getConfigDir()) / "levels",
                         }) {
                         auto errcd = std::error_code();
                         std::filesystem::create_directories(p, errcd);
