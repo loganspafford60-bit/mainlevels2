@@ -1,10 +1,5 @@
 #pragma once
 #include <Geode/Utils.hpp>
-#include <filesystem>
-#include <string>
-
-// Geode 6 removed string::pathToString
-inline std::string mle_ps(std::filesystem::path const& p) { return p.string(); }
 
 // the custom shared level format ".level" like ".gmd2", saves audio and almost ALL level data.
 // created by because of the limitations of ".gmd" format, made same way as that one
