@@ -69,7 +69,7 @@ LEVEL INTEGRITY VERIFY BYPASS
 
 #include <Geode/modify/MusicDownloadManager.hpp>
 class $modify(MLE_MusicDownloadManager, MusicDownloadManager) {
-    gd::string pathForSFX(int id) {
+    std::string pathForSFX(int id) {
         //log::debug("{}:{}({})", __func__, __LINE__, id);
         std::filesystem::path ref = MusicDownloadManager::pathForSFX(id).c_str();
         if (auto as = fmt::format("sfx/{}{}", id, ref.extension()); existsInPaths(as.c_str())) {
@@ -81,7 +81,7 @@ class $modify(MLE_MusicDownloadManager, MusicDownloadManager) {
         return MusicDownloadManager::pathForSFX(id);
     }; 
     
-    gd::string pathForSong(int id) {
+    std::string pathForSong(int id) {
         //log::debug("{}:{}({})", __func__, __LINE__, id);
         if (auto sc = CCScene::get())
             if (sc->getChildByType<LoadingLayer>(0))
@@ -109,7 +109,7 @@ class $modify(MLE_LevelTools, LevelTools) {
         return Err("audio not found");
     };
 
-    $override static gd::string getAudioFileName(int p0) {
+    $override static std::string getAudioFileName(int p0) {
         //log::debug("{}:{}({})", __func__, __LINE__, p0);
 
         if (auto as = fmt::format("audio.{}.mp3", p0); existsInPaths(as.c_str())) return as.c_str();
@@ -121,7 +121,7 @@ class $modify(MLE_LevelTools, LevelTools) {
 
         return LevelTools::getAudioFileName(p0).c_str();
     };
-    $override static gd::string getAudioTitle(int p0) {
+    $override static std::string getAudioTitle(int p0) {
         //log::debug("{}:{}({})", __func__, __LINE__, p0);
         if (auto a = audio(p0); a.isOk())
             if (a.unwrap().contains("title"))
@@ -130,7 +130,7 @@ class $modify(MLE_LevelTools, LevelTools) {
 		if (p0 == "space"_h) return "                                  ";
         return LevelTools::getAudioTitle(p0).c_str();
     };
-    $override static gd::string urlForAudio(int p0) {
+    $override static std::string urlForAudio(int p0) {
         //log::debug("{}:{}({})", __func__, __LINE__, p0);
         if (auto a = audio(p0); a.isOk())
             if (a.unwrap().contains("url"))
@@ -155,25 +155,25 @@ class $modify(MLE_LevelTools, LevelTools) {
         return Err("artists not found");
     };
 
-    $override static gd::string ytURLForArtist(int p0) {
+    $override static std::string ytURLForArtist(int p0) {
         if (auto a = artists(p0); a.isOk())
             if (a.unwrap().contains("yt"))
                 return a.unwrap().get("yt").unwrap().asString().unwrapOr("").c_str();
         return LevelTools::ytURLForArtist(p0).c_str();
     };
-    $override static gd::string ngURLForArtist(int p0) {
+    $override static std::string ngURLForArtist(int p0) {
         if (auto a = artists(p0); a.isOk())
             if (a.unwrap().contains("ng"))
                 return a.unwrap().get("ng").unwrap().asString().unwrapOr("").c_str();
         return LevelTools::ngURLForArtist(p0).c_str();
     };
-    $override static gd::string fbURLForArtist(int p0) {
+    $override static std::string fbURLForArtist(int p0) {
         if (auto a = artists(p0); a.isOk())
             if (a.unwrap().contains("fb"))
                 return a.unwrap().get("fb").unwrap().asString().unwrapOr("").c_str();
         return LevelTools::fbURLForArtist(p0).c_str();
     };
-    $override static gd::string nameForArtist(int p0) {
+    $override static std::string nameForArtist(int p0) {
         if (auto a = artists(p0); a.isOk())
             if (a.unwrap().contains("name"))
                 return a.unwrap().get("name").unwrap().asString().unwrapOr("").c_str();
@@ -188,7 +188,7 @@ class $modify(MLE_LevelTools, LevelTools) {
         );
     };
 
-    $override static bool verifyLevelIntegrity(gd::string p0, int p1) {
+    $override static bool verifyLevelIntegrity(std::string p0, int p1) {
         return VERIFY_LEVEL_INTEGRITY ? LevelTools::verifyLevelIntegrity(p0, p1) : true;
     }
 

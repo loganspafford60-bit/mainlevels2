@@ -110,7 +110,7 @@ class $modify(MLE_LocalLevelManager, LocalLevelManager) {
                 log::debug("Level {} string size is {}", id, std::string(level->m_levelString.c_str()).size());
 
                 auto val = level::jsonFromLevel(level);
-                if (auto importinf = level::isImported(level)) val["file"] = importinf->getID();
+                if (auto importinf = level::isImported(level)) val["file"] = std::string(importinf->getID());
                 else log::error("Level is not imported?.. {}", importinf);
                 MLE_LevelsInJSON::get()->insert_or_assign(id, val);
 

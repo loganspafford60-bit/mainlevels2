@@ -31,7 +31,7 @@ class $modify(MLE_GameObjectExt, GameObject) {
     };
 
     $override static GameObject* objectFromVector(
-        gd::vector<gd::string>&p0, gd::vector<void*>&p1, GJBaseGameLayer * p2, bool p3
+        std::vector<std::string>&p0, std::vector<void*>&p1, GJBaseGameLayer * p2, bool p3
     ) {
         auto rtn = GameObject::objectFromVector(p0, p1, p2, p3);
         if (!rtn) return rtn;

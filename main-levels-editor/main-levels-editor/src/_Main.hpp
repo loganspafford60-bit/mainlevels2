@@ -163,9 +163,8 @@ protected:
             keyInputErr->setScale(0.6f);
             layer->addChildAtPosition(keyInputErr, Anchor::BottomLeft, { 6.f, 12.f });
 
-            auto keyValInput = TextInput::create(132.f, key, keyLabel->getFont());
+            auto keyValInput = TextInput::create(132.f, key, "chatFont.fnt");
             keyValInput->setFilter(" !\"#$ % &'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~");
-            keyValInput->getInputNode()->m_allowedChars = " !\"#$ % &'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~";
             keyValInput->setString(asd.dump());
             keyValInput->setCallback(
                 [=](auto str) mutable {

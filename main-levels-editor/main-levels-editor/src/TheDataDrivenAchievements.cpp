@@ -47,9 +47,9 @@ class $modify(MLE_AchievementManager, AchievementManager) {
         }
     }
     $override void addAchievement(
-        gd::string identifier, gd::string title,
-        gd::string achievedDescription, gd::string unachievedDescription,
-        gd::string icon, int limits
+        std::string identifier, std::string title,
+        std::string achievedDescription, std::string unachievedDescription,
+        std::string icon, int limits
     ) {
         if (!THE_DATA_DRIVEN_ACHIEVEMENTS) return AchievementManager::addAchievement(
             identifier, title, achievedDescription, unachievedDescription, icon, limits

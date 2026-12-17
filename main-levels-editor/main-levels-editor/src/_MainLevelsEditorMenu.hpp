@@ -95,7 +95,6 @@ protected:
                     menu->getContentWidth() - 32.f, label->getString()
                 );
                 input->setFilter(" !\"#$ % &'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~");
-                input->getInputNode()->m_allowedChars = " !\"#$ % &'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~";
                 input->setCallback([id, type, valname](std::string str)
                     {
                         if (!MLE_LevelsInJSON::get()->contains(type)) {
@@ -260,7 +259,6 @@ protected:
                                 auto newb = CCMenuItemExt::createSpriteExtraWithFrameName(
                                     "GJ_newBtn_001.png", 0.7f, [layer, addToListFN](void*) {
                                         Ref input = TextInput::create(310.f, "ID");
-                                        input->getInputNode()->m_allowedChars = "-0123456789";
                                         input->setPositionY(42.000f);
                                         auto popup = createQuickPopup(
                                             "Add ID:", "\n ", "Add", nullptr,
@@ -617,7 +615,7 @@ protected:
                 btnspr("In resource pack (TP)", MOBILE), [__this = Ref(this)](void*) -> void {
                     auto err = std::error_code();
                     namespace fs = std::filesystem;
-                    auto packs = getMod()->getConfigDir().parent_path() / "geode.texture-loader" / "packs";
+                    auto packs = mle_p(getMod()->getConfigDir()).parent_path() / "geode.texture-loader" / "packs";
                     auto pack = packs / fmt::format(
                         "level pack by {} #{}", GameManager::get()->m_playerName.c_str(),
                         std::chrono::system_clock::now().time_since_epoch().count()
@@ -626,11 +624,11 @@ protected:
                     //copy levels
                     for (auto id : MLE::getListingIDs()) {
                         if (auto impinfo = level::isImported(MLE::tryLoadFromFiles(id))) {
-                            fs::copy_file(impinfo->getID(), pack / fmt::format("{}.level", id), err);
+                            fs::copy_file(std::string(impinfo->getID()), pack / fmt::format("{}.level", id), err);
                         }
                     };
                     //create settings
-                    fs::create_directories(pack / getMod()->getID(), err);
+                    fs::create_directories(pack / std::string(getMod()->getID()), err);
                     if (auto err = file::writeToJson(
                         pack / getMod()->getID() / "settings.json",
                         getMod()->getSavedSettingsData()
@@ -705,7 +703,7 @@ protected:
                     auto modid = fmt::format(
                         "mle.custom-package{}", std::chrono::system_clock::now().time_since_epoch().count()
                     );
-                    auto package = getMod()->getPackagePath().parent_path() / fmt::format("{}.geode", modid);
+                    auto package = mle_p(getMod()->getPackagePath()).parent_path() / fmt::format("{}.geode", modid);
                     fs::copy_file(getMod()->getPackagePath(), package, err);
                     //unzip
                     auto workdir = package.parent_path() / ("_unzip-" + modid);
@@ -716,11 +714,11 @@ protected:
                     //copy levels
                     for (auto id : MLE::getListingIDs()) {
                         if (auto impinfo = level::isImported(MLE::tryLoadFromFiles(id))) {
-                            fs::copy_file(impinfo->getID(), workdir / "resources" / fmt::format("{}.level", id), err);
+                            fs::copy_file(std::string(impinfo->getID()), workdir / "resources" / fmt::format("{}.level", id), err);
                         }
                     };
                     //create settings
-                    fs::create_directories(workdir / "resources" / getMod()->getID(), err);
+                    fs::create_directories(workdir / "resources" / std::string(getMod()->getID()), err);
                     if (auto err = file::writeToJson(
                         workdir / "resources" / getMod()->getID() / "settings.json",
                         getMod()->getSavedSettingsData()
@@ -933,15 +931,6 @@ protected:
                             (3.f) + (inp->getContentWidth() / 2.f)
                         );
                         inp->getBGSprite()->setContentHeight(btn->getContentHeight() * 2);
-                        inp->getInputNode()->m_cursor->setFntFile("geode.loader/mdFont.fnt");
-                        inp->getInputNode()->m_cursor->setString(
-                            "                                   "
-                            "                                                     "
-                            "blank for new at end of list\n"
-                            "                                   "
-                            "                                                     "
-                            "       -1 for new at front of list\n"
-                        );
                     }
                     menu->addChild(exportAs);
                 }
@@ -960,7 +949,7 @@ protected:
                     , getMod()->getID())),
                 [__this = Ref(this)](void*) {
                     for (auto p : {
-                        mle_p(getMod()->getConfigDir()) / getMod()->getID(),
+                        mle_p(getMod()->getConfigDir()) / std::string(getMod()->getID()),
                         mle_p(getMod()->getConfigDir()) / "levels",
                         }) {
                         auto errcd = std::error_code();

@@ -243,7 +243,7 @@ class $modify(MLE_LevelPageExt, LevelPage) {
                             MLE::updateListingIDs(list);
                             if (auto import = level::isImported(level)) {
                                 auto err = std::error_code();
-                                std::filesystem::remove_all(import->getID(), err);
+                                std::filesystem::remove_all(std::filesystem::u8path(std::string(import->getID())), err);
                             };
                             if (Ref a = CCScene::get()->getChildByType<LevelSelectLayer>(0)) {
                                 a->removeFromParent();
@@ -302,6 +302,7 @@ ConfigureLevelFileDataPopup can be closed to get access to default level setting
 
 */
 
+#if 0
 #include <Geode/modify/EditorPauseLayer.hpp>
 class $modify(MLE_EditorPauseLayer, EditorPauseLayer) {
     $override void saveLevel() {
@@ -309,7 +310,7 @@ class $modify(MLE_EditorPauseLayer, EditorPauseLayer) {
 
         //impinfo in level object was created at .level import function
         if (auto impinfo = level::isImported(m_editorLayer->m_level)) {
-            auto k = ConfigureLevelFileDataPopup::create(this->m_editorLayer, impinfo->getID());
+            auto k = ConfigureLevelFileDataPopup::create(this->m_editorLayer, std::string(impinfo->getID()));
             if (k) if (auto a = typeinfo_cast<CCMenuItem*>(k->querySelector("save_level"_spr))) {
                 a->setTag("DontSaveLevel"_h); //disable saveLevel call..
                 a->activate();
@@ -317,6 +318,7 @@ class $modify(MLE_EditorPauseLayer, EditorPauseLayer) {
         }
     }
 };
+#endif
 
 #include <Geode/modify/EditorUI.hpp>
 class $modify(MLE_EditorUI, EditorUI) {
@@ -336,7 +338,7 @@ class $modify(MLE_EditorUI, EditorUI) {
     $override bool init(LevelEditorLayer * editorLayer) {
 		if (!EditorUI::init(editorLayer)) return false;
         if (auto impinfo = level::isImported(editorLayer->m_level)) {
-            isJSON = string::endsWith(impinfo->getID(), ".json");
+            isJSON = string::endsWith(std::string(impinfo->getID()), ".json");
             queueInMainThread([a = Ref(this)] { if (a) a->showInfoPopup(); });
         }
 		return true;
@@ -370,7 +372,7 @@ class $modify(MLE_EditorUI, EditorUI) {
                     )->show();
                     editor->m_level->m_coins = replaced;
                     EditorPauseLayer::create(editor)->saveLevel();
-                    level::exportLevelFile(Ref(editor->m_level), impinfo->getID()).isOk();
+                    level::exportLevelFile(Ref(editor->m_level), std::string(impinfo->getID())).isOk();
                 }
             );
             //difficulty sprite selector
@@ -447,11 +449,11 @@ class $modify(MLE_EditorUI, EditorUI) {
                 }
             };
             if (REPLACE_DIFFICULTY_SPRITE) DiffcltySelector::create(
-                Ref(m_editorLayer), impinfo->getID()
+                Ref(m_editorLayer), std::string(impinfo->getID())
             )->show();
             // full meta data editor
             ConfigureLevelFileDataPopup::create(
-                m_editorLayer, impinfo->getID()
+                m_editorLayer, std::string(impinfo->getID())
             )->show();
         }
     };
