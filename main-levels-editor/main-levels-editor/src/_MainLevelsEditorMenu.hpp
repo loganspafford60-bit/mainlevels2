@@ -416,7 +416,7 @@ protected:
                                     switchToScene(layer);
                                 }
                                 else {
-                                    MDPopup::create("Failed to load level!", level_import.err().value_or("UNK ERROR"), "OK")->show();
+                                    MDPopup::create("Failed to load level!", mle_es(level_import.err(), "UNK ERROR"), "OK")->show();
                                 }
                             }
                             else log::error("Something went wrong when picking files: {}", e.err());
@@ -452,7 +452,7 @@ protected:
                                     switchToScene(layer);
                                 }
                                 else {
-                                    MDPopup::create("Failed to load level!", level_import.err().value_or("UNK ERROR"), "OK")->show();
+                                    MDPopup::create("Failed to load level!", mle_es(level_import.err(), "UNK ERROR"), "OK")->show();
                                 }
                             }
                             else log::error("Something went wrong when picking files: {}", e.err());
@@ -508,7 +508,7 @@ protected:
                         level, mle_p(getMod()->getConfigDir()) / "levels" / fmt::format("{}.level", target_id)
                     );
                     if (!export_result) return Notification::create(
-                        "Failed to export level\n" + export_result.err().value_or("UNK ERROR")
+                        "Failed to export level\n" + mle_es(export_result.err(), "UNK ERROR")
                         , NotificationIcon::Error)->show();
 
                     Notification::create("Level inserted to list!", NotificationIcon::Success)->show();
@@ -561,7 +561,7 @@ protected:
                                     auto unzip = file::Unzip::create(mle_ps(path));
                                     if (unzip.err()) body
                                         << "\n" "FAILED TO OPEN CREATED ZIP!"
-                                        << "\n" << unzip.err().value_or("unk err");
+                                        << "\n" << mle_es(unzip.err(), "unk err");
                                     else for (auto entry : unzip.unwrap().getEntries()) body
                                         << "\n- " << mle_ps(entry);
                                     body << "\n" "```";
@@ -585,7 +585,7 @@ protected:
                                     Notification::create("failed to save level!", NotificationIcon::Warning)->show();
                                     //and err
                                     if (level_export.err()) Notification::create(
-                                        level_export.err().value_or("UNK ERROR")
+                                        mle_es(level_export.err(), "UNK ERROR")
                                         , NotificationIcon::Error
                                     )->show();
                                     log::error("{}", level_export.err());
@@ -630,9 +630,9 @@ protected:
                     //create settings
                     fs::create_directories(pack / std::string(getMod()->getID()), err);
                     if (auto err = file::writeToJson(
-                        pack / getMod()->getID() / "settings.json",
+                        pack / std::string(getMod()->getID()) / "settings.json",
                         getMod()->getSavedSettingsData()
-                    ).err()) Notification::create("Create settings err:\n" + err.value_or("UNK ERROR"), NotificationIcon::Error)->show();
+                    ).err()) Notification::create("Create settings err:\n" + mle_es(err, "UNK ERROR"), NotificationIcon::Error)->show();
                     //create pack json
                     auto json = matjson::Value();
                     json.set("textureldr", "1.8.1");
@@ -641,16 +641,16 @@ protected:
                     json.set("version", getMod()->getVersion().toVString());
                     json.set("author", GameManager::get()->m_playerName.c_str());
                     if (auto err = file::writeToJson(pack / "pack.json", json).err()) Notification::create(
-                        "Create settings err:\n" + err.value_or("UNK ERROR"), NotificationIcon::Error
+                        "Create settings err:\n" + mle_es(err, "UNK ERROR"), NotificationIcon::Error
                     )->show();
                     //copy icon
                     if (auto err = file::writeBinary(
                         pack / "pack.png", file::readBinary(CCFileUtils::get()->fullPathForFilename(
                             "user95401.main-levels-editor/../../../logo.png", 0
                         ).c_str()).unwrapOrDefault()
-                    ).err()) Notification::create("Logo copy err:\n" + err.value_or("UNK ERROR"), NotificationIcon::Error)->show();
+                    ).err()) Notification::create("Logo copy err:\n" + mle_es(err, "UNK ERROR"), NotificationIcon::Error)->show();
                     //create zip
-                    auto __zip = file::Zip::create(packs / (mle_ps(pack.filename()) + ".zip"));
+                    auto __zip = file::Zip::create(mle_ps(packs / (mle_ps(pack.filename()) + ".zip")));
                     if (__zip.isErr()) return;
                     auto zip = std::move(__zip).unwrap();
                     zip.addAllFrom(pack).isOk();
@@ -704,10 +704,10 @@ protected:
                         "mle.custom-package{}", std::chrono::system_clock::now().time_since_epoch().count()
                     );
                     auto package = mle_p(getMod()->getPackagePath()).parent_path() / fmt::format("{}.geode", modid);
-                    fs::copy_file(getMod()->getPackagePath(), package, err);
+                    fs::copy_file(mle_p(getMod()->getPackagePath()), package, err);
                     //unzip
                     auto workdir = package.parent_path() / ("_unzip-" + modid);
-                    auto __unzip = file::Unzip::create(package);
+                    auto __unzip = file::Unzip::create(mle_ps(package));
                     if (__unzip.isErr()) return;
                     auto unzip = std::move(__unzip).unwrap();
                     unzip.extractAllTo(workdir).isOk();
@@ -720,9 +720,9 @@ protected:
                     //create settings
                     fs::create_directories(workdir / "resources" / std::string(getMod()->getID()), err);
                     if (auto err = file::writeToJson(
-                        workdir / "resources" / getMod()->getID() / "settings.json",
+                        workdir / "resources" / std::string(getMod()->getID()) / "settings.json",
                         getMod()->getSavedSettingsData()
-                    ).err()) Notification::create("Create settings err:\n" + err.value_or("UNK ERROR"), NotificationIcon::Error)->show();
+                    ).err()) Notification::create("Create settings err:\n" + mle_es(err, "UNK ERROR"), NotificationIcon::Error)->show();
                     //rename id in files
                     for (auto& path : file::readDirectory(workdir, false).unwrapOrDefault()) {
                         auto str = mle_ps(path);
@@ -757,7 +757,7 @@ protected:
                         }
                     }
                     //create zip
-                    auto __zip = file::Zip::create(package);
+                    auto __zip = file::Zip::create(mle_ps(package));
                     if (__zip.isErr()) return;
                     auto zip = std::move(__zip).unwrap();
                     for (auto& path : file::readDirectory(workdir, true).unwrapOrDefault()) {
@@ -909,7 +909,7 @@ protected:
                         // export
                         if (auto err = level::exportLevelFile(level, expPath).err())
                             return Notification::create(
-                                "Failed to export level\n" + err.value_or("UNK ERROR")
+                                "Failed to export level\n" + mle_es(err, "UNK ERROR")
                                 , NotificationIcon::Error)->show();
 
                         Notification::create(

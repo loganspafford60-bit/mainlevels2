@@ -215,7 +215,7 @@ protected:
                 else EditorPauseLayer::create(editor)->saveLevel();
                 if (auto err = level::exportLevelFile(editor->m_level, related_File).err())
                     Notification::create(
-                        "  Failed to export level: \n  " + err.value_or("unknown error"),
+                        "  Failed to export level: \n  " + mle_es(err, "unknown error"),
                         NotificationIcon::Error
                     )->show();
                 else

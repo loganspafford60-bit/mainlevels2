@@ -1,3 +1,4 @@
+#define _SILENCE_CXX20_U8PATH_DEPRECATION_WARNING
 #pragma once
 #include <Geode/Utils.hpp>
 #include <filesystem>
@@ -21,6 +22,7 @@ inline std::filesystem::path mle_p(P const& p) {
     if constexpr (std::is_same_v<std::decay_t<P>, std::filesystem::path>) return p;
     else return std::filesystem::u8path(mle_ps(p));
 }
+template<class O> inline std::string mle_es(O const& o, char const* d){ if (o.has_value()) return std::string(*o); return d; }
 struct PathArg {
     std::filesystem::path p;
     PathArg(std::filesystem::path q) : p(std::move(q)) {}
@@ -428,7 +430,7 @@ namespace level {
                 //add if exists
                 if (cocos::fileExistsInSearchPaths(ps(path).c_str())) {
                     if (auto err = archive.add(fs::path(path).filename().string(), fs::readb(path)).err()) Err(
-                        std::string(err ? "write error" : "unknown error")
+                        "write error"
                     );
                 }
                 //copy song for json export
@@ -448,7 +450,7 @@ namespace level {
                 //add if exists
                 if (cocos::fileExistsInSearchPaths(ps(path).c_str())) {
                     if (auto err = archive.add(fs::path(path).filename().string(), fs::readb(path)).err()) Err(
-                        std::string(err ? "write error" : "unknown error")
+                        "write error"
                     );
                 };
                 //copy song for json export
@@ -468,7 +470,7 @@ namespace level {
                 //add if exists
                 if (cocos::fileExistsInSearchPaths(ps(path).c_str())) {
                     if (auto err = archive.add(fs::path(path).filename().string(), fs::readb(path)).err()) Err(
-                        std::string(err ? "write error" : "unknown error")
+                        "write error"
                     );
                 }
                 //copy sfx for json export
@@ -539,7 +541,7 @@ namespace level {
                     auto atzip = ps(fs::path(path).filename());
                     fs::create_directories(path.parent_path(), fs::err);
                     if (auto err = fs::writeb(path, archive.extract(atzip).unwrapOrDefault()).err()) Err(
-                        std::string(err ? "write error" : "unknown error")
+                        "write error"
                     );
                 };
             }
@@ -557,7 +559,7 @@ namespace level {
                     auto atzip = ps(fs::path(path).filename());
                     fs::create_directories(path.parent_path(), fs::err);
                     if (auto err = fs::writeb(path, archive.extract(atzip).unwrapOrDefault()).err()) Err(
-                        std::string(err ? "write error" : "unknown error")
+                        "write error"
                     );
                 }
             }
@@ -573,7 +575,7 @@ namespace level {
                     auto atzip = ps(fs::path(path).filename());
                     fs::create_directories(path.parent_path(), fs::err);
                     if (auto err = fs::writeb(path, archive.extract(atzip).unwrapOrDefault()).err()) Err(
-                        std::string(err ? "write error" : "unknown error")
+                        "write error"
                     );
                 }
             }
