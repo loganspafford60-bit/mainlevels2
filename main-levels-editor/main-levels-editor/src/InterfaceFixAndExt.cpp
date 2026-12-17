@@ -377,10 +377,11 @@ class $modify(MLE_EditorUI, EditorUI) {
             );
             //difficulty sprite selector
             class DiffcltySelector : public Popup {
-                void scrollWheel(float x, float y) override {
+                bool scrollWheel(float x, float y) override {
                     if (std::fabs(x) > 5.f) if (auto a = m_buttonMenu) if (auto item = a->getChildByType<CCMenuItem>(
                         1 + (x < 0.f)
                     )) item->activate();
+                    return true;
                 }
                 bool init(LevelEditorLayer* editor, std::filesystem::path related_File) {
 					Popup::init(266.6f, 169.000f);

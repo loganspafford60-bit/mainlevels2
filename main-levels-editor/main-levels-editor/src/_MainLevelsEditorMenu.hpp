@@ -653,7 +653,7 @@ protected:
                     auto __zip = file::Zip::create(mle_ps(packs / (mle_ps(pack.filename()) + ".zip")));
                     if (__zip.isErr()) return;
                     auto zip = std::move(__zip).unwrap();
-                    zip.addAllFrom(pack).isOk();
+                    zip.addAllFrom(mle_ps(pack)).isOk();
                     //remove pack dir
                     fs::remove_all(pack, err);
                     //show packs
@@ -710,7 +710,7 @@ protected:
                     auto __unzip = file::Unzip::create(mle_ps(package));
                     if (__unzip.isErr()) return;
                     auto unzip = std::move(__unzip).unwrap();
-                    unzip.extractAllTo(workdir).isOk();
+                    unzip.extractAllTo(mle_ps(workdir)).isOk();
                     //copy levels
                     for (auto id : MLE::getListingIDs()) {
                         if (auto impinfo = level::isImported(MLE::tryLoadFromFiles(id))) {
@@ -762,7 +762,7 @@ protected:
                     auto zip = std::move(__zip).unwrap();
                     for (auto& path : file::readDirectory(workdir, true).unwrapOrDefault()) {
                         fs::path atzip = string::replace(mle_ps(path), mle_ps(workdir / ""), "");
-                        zip.add(atzip, file::readBinary(path).unwrapOrDefault()).isOk();
+                        zip.add(mle_ps(atzip), file::readBinary(path).unwrapOrDefault()).isOk();
                     }
                     //remove pack dir
                     fs::remove_all(workdir, err);
